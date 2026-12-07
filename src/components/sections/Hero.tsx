@@ -73,8 +73,8 @@ export default function Hero() {
             </span>
             <span className="block overflow-hidden">
               <span className="block animate-slide-in-left animation-delay-200">
-                Elegance of{' '}
-                <span className="text-gold font-dancing font-normal">Pakistani</span>
+                 Elegance of{' '}
+                 <span className="text-gold font-dancing font-normal">Global</span>
               </span>
             </span>
             <span className="block overflow-hidden">
