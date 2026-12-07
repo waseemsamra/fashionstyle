@@ -1,5 +1,5 @@
-// S3 Bucket configuration
-const S3_BASE_URL = import.meta.env.VITE_S3_BASE_URL || import.meta.env.VITE_CDN_URL || 'https://fashionstore-products-1773891614v.s3.us-east-1.amazonaws.com';
+// S3 Bucket configuration (optional). When empty, assets are served from /public.
+const S3_BASE_URL = import.meta.env.VITE_S3_BASE_URL || import.meta.env.VITE_CDN_URL || '';
 
 // Helper function to get product image with S3 fallback
 export const getProductImage = (product: { image?: string; name?: string; id?: string | number }, size: string = '300x400'): string => {
@@ -7,11 +7,15 @@ export const getProductImage = (product: { image?: string; name?: string; id?: s
   
   // If product has an image URL, use it
   if (product.image && product.image !== 'undefined') {
-    // If it's already a full URL, return as is
+    // Already a full URL, return as is
     if (product.image.startsWith('http')) {
       return product.image;
     }
-    // If it's a relative path, prepend S3 URL
+    // Local public asset (root-relative), return as is
+    if (product.image.startsWith('/')) {
+      return product.image;
+    }
+    // Otherwise treat as an S3/CDN key
     return `${S3_BASE_URL}/${product.image}`;
   }
   

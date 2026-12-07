@@ -45,27 +45,20 @@ export default function Categories() {
         const processedCategories = categoryList.map((item: any, index: number) => {
           const name = typeof item === 'string' ? item : item.name;
           const categoryProducts = items.filter((p: any) => p.category === name);
-          const apiImage = typeof item === 'string' ? '' : (item.image || '');
-          let image = apiImage;
-          if (image) {
-            image = image.replace('s3.amazonaws.com', 's3.us-east-1.amazonaws.com');
-            if (image.includes('categories/accessories.jpg')) {
-              image = image.replace('categories/accessories.jpg', 'categories/category-accessories.jpg');
-            }
-            if (image.includes('categories/bridal-wear.jpg')) {
-              image = image.replace('categories/bridal-wear.jpg', 'categories/bridal.jpg');
-            }
-            if (image.includes('categories/kids-wear.jpg')) {
-              image = image.replace('categories/kids-wear.jpg', 'categories/kids.jpg');
-            }
-            if (image.includes('categories/footwear.jpg')) {
-              image = image.replace('categories/footwear.jpg', 'categories/footwear.jpeg');
-            }
-          } else {
-            const safeName = name.toLowerCase().replace(/\s+/g, '-');
-            image = `https://fashionstore-products-1773891614v.s3.us-east-1.amazonaws.com/categories/category-${safeName}.jpg`;
-          }
-          
+
+          // Map category names to the local images available in /public
+          const localCategoryImages: Record<string, string> = {
+            'Bridal Wear': '/bridal.jpg',
+            'Casual Wear': '/casual.jpg',
+            'Formal Wear': '/formal.jpg',
+            'Accessories': '/category-accessories.jpg',
+            'Festive Collection': '/category-festive.jpg',
+            'New Arrivals': '/new-arival.jpg',
+            'Sale': '/party.jpg',
+            'Custom Orders': '/winterr.jpg',
+          };
+          const image = localCategoryImages[name] || '/hero-image.jpg';
+
           return {
             id: typeof item === 'string' ? index + 1 : (item.id || index + 1),
             name,

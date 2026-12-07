@@ -63,7 +63,7 @@ export default function Category() {
       <div className="relative h-[400px] bg-gradient-to-r from-black to-gray-800 mb-12">
         <div className="absolute inset-0 opacity-20">
           <img
-            src="https://fashionstore-products-1773891614v.s3.us-east-1.amazonaws.com/categories/category-accessories.jpg"
+            src="/category-accessories.jpg"
             alt="Category"
             className="w-full h-full object-cover"
           />

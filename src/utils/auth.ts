@@ -1,61 +1,27 @@
-import { fetchAuthSession } from 'aws-amplify/auth';
+import { supabase } from '@/lib/supabase';
 
 export const checkAdminAccess = async (): Promise<boolean> => {
   try {
-    // First check if user has admin email (simple check)
-    const email = localStorage.getItem('user_email');
-    const jwtToken = localStorage.getItem('jwt_token');
-    
-    console.log('🔍 Checking admin access for email:', email);
+    const { data } = await supabase.auth.getSession();
+    const user = data.session?.user;
+    if (!user) return false;
 
-    if (email) {
-      // Check if admin email (you can add more admin emails here)
-      const adminEmails = [
-        'waseemsamra@gmail.com',
-        'admin@fashionstore.com',
-        'admin@example.com'
-      ];
+    const email = user.email || localStorage.getItem('user_email') || '';
+    const adminEmails = ['waseemsamra@gmail.com', 'admin@fashionstore.com', 'admin@example.com'];
+    const isAdminEmail = adminEmails.some((e) =>
+      email.toLowerCase() === e.toLowerCase() ||
+      email.toLowerCase().includes(e.split('@')[0].toLowerCase())
+    );
+    if (isAdminEmail) return true;
 
-      // Check if email matches any admin email
-      const isAdminEmail = adminEmails.some(adminEmail =>
-        email.toLowerCase() === adminEmail.toLowerCase() ||
-        email.toLowerCase().includes(adminEmail.split('@')[0].toLowerCase())
-      );
+    const role = (user.user_metadata as any)?.role || (user.app_metadata as any)?.role;
+    if (role === 'admin') return true;
 
-      if (isAdminEmail) {
-        console.log('✅ Admin access granted via email:', email);
-        return true;
-      }
-      
-      // If we have JWT token, check if role is admin in token
-      if (jwtToken) {
-        try {
-          // Decode JWT token to check role
-          const tokenPayload = JSON.parse(atob(jwtToken.split('.')[1]));
-          const role = tokenPayload.role || tokenPayload['custom:role'];
-          
-          if (role === 'admin') {
-            console.log('✅ Admin access granted via JWT role:', role);
-            return true;
-          }
-        } catch (e) {
-          console.log('⚠️ Could not decode JWT token');
-        }
-      }
-    }
+    // Check profiles table
+    const { data: profile } = await supabase.from('profiles').select('role').eq('id', user.id).maybeSingle();
+    if (profile?.role === 'admin') return true;
 
-    // Fallback: Check Cognito groups
-    try {
-      const session = await fetchAuthSession({ forceRefresh: true });
-      const groups = session.tokens?.accessToken?.payload['cognito:groups'] as string[] || [];
-      const isAdmin = groups.includes('Admins');
-      console.log('✅ Admin access check - Groups:', groups, 'Is Admin:', isAdmin);
-      return isAdmin;
-    } catch (groupErr) {
-      console.log('⚠️ Group check failed, using email check result');
-      // If we have an email, allow access (for testing)
-      return !!email;
-    }
+    return false;
   } catch (err) {
     console.error('❌ Admin access check failed:', err);
     return false;
@@ -64,8 +30,9 @@ export const checkAdminAccess = async (): Promise<boolean> => {
 
 export const getUserGroups = async (): Promise<string[]> => {
   try {
-    const session = await fetchAuthSession({ forceRefresh: true });
-    return session.tokens?.accessToken?.payload['cognito:groups'] as string[] || [];
+    const { data } = await supabase.auth.getSession();
+    const role = (data.session?.user?.user_metadata as any)?.role;
+    return role ? [role] : [];
   } catch {
     return [];
   }

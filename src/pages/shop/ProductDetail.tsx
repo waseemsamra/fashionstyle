@@ -388,7 +388,7 @@ const [selectedImage, setSelectedImage] = useState<string>('');
 {sizeGuideTab === 'measuring' && (
                 <div className="space-y-4">
                   <img 
-                    src="https://fashionstore-products-1773891614v.s3.us-east-1.amazonaws.com/measuring-guide.jpg"
+                    src="/about-image.jpg"
                     alt="How to measure" 
                     className="w-full rounded-lg"
                     onError={(e) => {
@@ -409,7 +409,7 @@ const [selectedImage, setSelectedImage] = useState<string>('');
               {sizeGuideTab === 'how-to-measure' && (
                 <div className="space-y-4">
                   <img 
-                    src="https://fashionstore-products-1773891614v.s3.us-east-1.amazonaws.com/measuring-guide.jpg"
+                    src="/about-image.jpg"
                     alt="How to measure" 
                     className="w-full rounded-lg"
                     onError={(e) => {

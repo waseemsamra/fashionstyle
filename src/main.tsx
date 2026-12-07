@@ -5,7 +5,6 @@ import { Toaster } from 'sonner';
 import { CartProvider } from './hooks/useCart';
 import { WishlistProvider } from './hooks/useWishlist';
 import './index.css';
-import './config/aws-config';
 import App from './App.tsx';
 
 const queryClient = new QueryClient();

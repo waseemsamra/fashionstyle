@@ -1,6 +1,6 @@
 import { BrowserRouter, Routes, Route, useLocation } from 'react-router-dom';
 import { lazy, Suspense, useEffect } from 'react';
-import { getCurrentUser, signOut } from 'aws-amplify/auth';
+import { supabase } from '@/lib/supabase';
 import { CartProvider } from '@/hooks/useCart';
 import { Toaster } from '@/components/ui/sonner';
 import Navigation from '@/components/layout/Navigation';
@@ -31,7 +31,8 @@ const OrderDetails = lazy(() => import('@/pages/user/OrderDetails'));
 const VirtualTryOnPage = lazy(() => import('@/pages/VirtualTryOnPage'));
 const AdminLogin = lazy(() => import('@/pages/admin/AdminLogin'));
 const Dashboard = lazy(() => import('@/pages/admin/Dashboard'));
-const FeaturedCollection = lazy(() => import('@/pages/admin/FeaturedCollection'));
+const FeaturedCollectionCMS = lazy(() => import('@/pages/admin/FeaturedCollection'));
+const FeaturedCollectionShop = lazy(() => import('@/pages/shop/FeaturedCollection'));
 const WeddingTalesCMS = lazy(() => import('@/pages/admin/WeddingTalesCMS'));
 const DesignersDiscountCMS = lazy(() => import('@/pages/admin/DesignersDiscountCMS'));
 const SummerCollectionCMS = lazy(() => import('@/pages/admin/SummerCollectionCMS'));
@@ -64,7 +65,8 @@ function Layout() {
             <Route path="/brands" element={<Brands />} />
             <Route path="/brand/:name" element={<BrandDetail />} />
             <Route path="/category/:name" element={<Category />} />
-<Route path="/new-arrivals" element={<NewArrivals />} />
+              <Route path="/new-arrivals" element={<NewArrivals />} />
+              <Route path="/featured-collection" element={<FeaturedCollectionShop />} />
               <Route path="/summer-collection" element={<SummerCollection />} />
               <Route path="/trending-now" element={<TrendingNow />} />
               <Route path="/leading-brands" element={<LeadingBrands />} />
@@ -85,7 +87,7 @@ function Layout() {
             <Route path="/admin" element={<AdminLayout />}>
               <Route index element={<Dashboard minimal />} />
               <Route path="dashboard" element={<Dashboard minimal />} />
-              <Route path="featured" element={<FeaturedCollection />} />
+              <Route path="featured" element={<FeaturedCollectionCMS />} />
               <Route path="wedding-tales" element={<WeddingTalesCMS />} />
               <Route path="designers-discount" element={<DesignersDiscountCMS />} />
               <Route path="summer-collection" element={<SummerCollectionCMS />} />
@@ -112,47 +114,34 @@ function Layout() {
 
 function App() {
   useEffect(() => {
-    // Handle authentication state restoration on app startup
-    const checkAuthState = async () => {
-      try {
-        await getCurrentUser();
-        // User is authenticated, no action needed
-      } catch (error: any) {
-        // Handle authentication session issues
-        if (error.name === 'UserUnAuthenticatedException' ||
-            error.message?.includes('already') ||
-            error.message?.includes('session') ||
-            error.message?.includes('signed in')) {
-          
-          // DON'T clear tokens on admin routes!
-          const isAdminRoute = window.location.pathname.includes('/admin');
-          if (isAdminRoute) {
-            console.log('🛡️ Admin route - preserving admin tokens');
-            return; // Don't clear admin tokens!
-          }
-          
-          // Clear any corrupted authentication data from localStorage
-          try {
-            // Clear Amplify-specific localStorage keys
-            const keysToRemove = Object.keys(localStorage).filter(key =>
-              key.startsWith('CognitoIdentityServiceProvider') ||
-              key.startsWith('aws-amplify') ||
-              key.includes('amplify')
-            );
-            keysToRemove.forEach(key => localStorage.removeItem(key));
-
-            // Also try to sign out globally
-            await signOut({ global: true });
-          } catch {
-            // Ignore cleanup errors
-          }
-        }
-        // This is normal and expected - don't show error to user
-        console.log('Authentication session cleared and reset');
+    const syncSession = async () => {
+      const { data } = await supabase.auth.getSession();
+      const session = data.session;
+      if (session) {
+        localStorage.setItem('jwt_token', session.access_token);
+        localStorage.setItem('user_email', session.user.email || '');
+        if (session.refresh_token) localStorage.setItem('refreshToken', session.refresh_token);
+      } else {
+        localStorage.removeItem('jwt_token');
+        localStorage.removeItem('refreshToken');
+        localStorage.removeItem('user_email');
       }
     };
-
-    checkAuthState();
+    syncSession();
+    const { data: sub } = supabase.auth.onAuthStateChange((_event, session) => {
+      if (session) {
+        localStorage.setItem('jwt_token', session.access_token);
+        localStorage.setItem('user_email', session.user.email || '');
+        if (session.refresh_token) localStorage.setItem('refreshToken', session.refresh_token);
+      } else {
+        localStorage.removeItem('jwt_token');
+        localStorage.removeItem('refreshToken');
+        localStorage.removeItem('user_email');
+        localStorage.removeItem('adminAuthenticated');
+        localStorage.removeItem('adminEmail');
+      }
+    });
+    return () => sub.subscription.unsubscribe();
   }, []);
 
   return (

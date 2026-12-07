@@ -1,7 +1,6 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { signIn, fetchAuthSession, signOut } from 'aws-amplify/auth';
-import { api } from '@/services/api';
+import { supabase } from '@/lib/supabase';
 import { Button } from '@/components/ui/button';
 import { Lock, User, KeyRound } from 'lucide-react';
 
@@ -11,53 +10,49 @@ export default function AdminLogin() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
 
-const handleSubmit = async (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setLoading(true);
     setError('');
 
     try {
-      console.log('🔐 Admin login attempt for:', credentials.username);
-
-      // 1. Cognito authentication
-      const result = await signIn({
-        username: credentials.username,
-        password: credentials.password
+      const { data, error: signInError } = await supabase.auth.signInWithPassword({
+        email: credentials.username,
+        password: credentials.password,
       });
 
-      console.log('✅ Cognito signin result:', result);
+      if (signInError) throw signInError;
 
-      if (result.isSignedIn) {
-        // 2. Get user profile from Users API (role verification)
-        const email = credentials.username;
-        console.log('🔍 Fetching user profile for:', email);
-        
-        const profile = await api.getUserProfile(email);
-        console.log('📋 User profile:', profile);
-        console.log('📋 User role:', profile?.role);
+      const session = data.session;
+      if (!session) throw new Error('No session returned');
 
-        // Check if admin
-        if (profile?.role === 'admin') {
-          console.log('🎉 Admin access granted');
-          // Store admin session
-          localStorage.setItem('adminAuthenticated', 'true');
-          localStorage.setItem('adminEmail', email);
-          // Get session tokens
-          const session = await fetchAuthSession();
-          if (session.tokens) {
-            localStorage.setItem('jwt_token', session.tokens.accessToken.toString());
-            localStorage.setItem('user_email', email);
-          }
-          // Redirect to admin dashboard
-          navigate('/admin/dashboard');
-        } else {
-          console.log('❌ Not an admin user');
-          // Sign out Cognito user
-          await signOut();
-          localStorage.removeItem('jwt_token');
-          localStorage.removeItem('user_email');
-          setError('Access denied. Admin privileges required.');
-        }
+      localStorage.setItem('jwt_token', session.access_token);
+      localStorage.setItem('user_email', credentials.username);
+      if (session.refresh_token) localStorage.setItem('refreshToken', session.refresh_token);
+
+      // Role verification via profiles table
+      const { data: profile } = await supabase
+        .from('profiles')
+        .select('role')
+        .eq('id', session.user.id)
+        .maybeSingle();
+
+      const role = profile?.role || (session.user.user_metadata as any)?.role;
+
+      const adminEmails = ['waseemsamra@gmail.com', 'admin@fashionstore.com', 'admin@example.com'];
+      const isAdminEmail = adminEmails.some((e) =>
+        credentials.username.toLowerCase() === e.toLowerCase()
+      );
+
+      if (role === 'admin' || isAdminEmail) {
+        localStorage.setItem('adminAuthenticated', 'true');
+        localStorage.setItem('adminEmail', credentials.username);
+        navigate('/admin/dashboard');
+      } else {
+        await supabase.auth.signOut();
+        localStorage.removeItem('jwt_token');
+        localStorage.removeItem('user_email');
+        setError('Access denied. Admin privileges required.');
       }
     } catch (error: any) {
       console.error('❌ Login error:', error);
@@ -117,18 +112,10 @@ const handleSubmit = async (e: React.FormEvent) => {
             </div>
           </div>
 
-          <Button
-            type="submit"
-            className="w-full bg-gold hover:bg-gold/90 text-white py-3"
-            disabled={loading}
-          >
-            {loading ? 'Signing in...' : 'Login'}
+          <Button type="submit" className="w-full" disabled={loading}>
+            {loading ? 'Signing in...' : 'Sign In'}
           </Button>
         </form>
-
-        <div className="mt-6 text-center text-sm text-gray-500">
-          <p>Use Cognito admin credentials</p>
-        </div>
       </div>
     </div>
   );

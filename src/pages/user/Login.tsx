@@ -1,6 +1,5 @@
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { signOut, signIn, signUp, fetchAuthSession, confirmSignUp } from 'aws-amplify/auth';
 import { authService } from '@/services/auth';
 import { api } from '@/services/api';
 import { User, Lock, Mail } from 'lucide-react';
@@ -18,56 +17,12 @@ export default function Login() {
   const [newPassword, setNewPassword] = useState('');
   const [codeSent, setCodeSent] = useState(false);
 
-  // Check for OAuth callback
-  useEffect(() => {
-    const handleAuthCallback = async () => {
-      const hash = window.location.hash;
-      console.log('Checking OAuth callback, hash:', hash);
-      
-      if (hash && (hash.includes('id_token') || hash.includes('access_token'))) {
-        try {
-          const session = await fetchAuthSession();
-          if (session.tokens) {
-            const accessToken = session.tokens.accessToken.toString();
-            const email = session.tokens.idToken?.payload?.email as string || '';
-
-            console.log('OAuth success, storing token and email:', email);
-            localStorage.setItem('jwt_token', accessToken);
-            localStorage.setItem('user_email', email);
-            window.location.hash = '';
-
-            // Auto-create profile for OAuth users
-            if (email) {
-              try {
-                const userId = email.split('@')[0];
-                await api.createUserProfile(userId, email);
-                console.log('✅ OAuth user profile created for:', email);
-              } catch (profileErr: any) {
-                console.log('Profile creation skipped:', profileErr.message);
-              }
-            }
-
-            // Always redirect to dashboard after successful OAuth login
-            console.log('Redirecting to dashboard from OAuth callback');
-            navigate('/dashboard', { replace: true });
-            return;
-          }
-        } catch (err: any) {
-          console.error('OAuth callback error:', err);
-          setError('Authentication failed: ' + err.message);
-        }
-      } else if (hash) {
-        console.log('Hash present but no tokens:', hash.substring(0, 100));
-      }
-    };
-    handleAuthCallback();
-  }, [navigate]);
+  // OAuth callback handling removed (Supabase email/password only)
 
   // Clear existing session on mount
   useEffect(() => {
     const checkExistingSession = async () => {
       try {
-        await signOut();
         authService.signOut();
       } catch (err) {
         // Ignore errors
@@ -95,7 +50,7 @@ export default function Login() {
           const response = await authService.signup(credentials.email, credentials.password);
           console.log('Backend signup response:', response);
 
-          if (response.message) {
+          if (response?.user) {
             // Backend signup successful - profile should be created on backend
             console.log('✅ Backend signup successful, profile will be created on verification');
             setError('Account created! Please verify your email.');
@@ -153,19 +108,11 @@ export default function Login() {
             return;
           }
 
-          const result = await signUp({
-            username: credentials.email,
-            password: password,
-            options: {
-              userAttributes: {
-                email: credentials.email,
-                name: credentials.email.split('@')[0] // Just email and name
-              },
-              autoSignIn: true
-            }
-          });
-          
-          console.log('Cognito signup result:', result);
+          await authService.signup(credentials.email, password);
+          setError('Account created! Please check your email to verify, then sign in.');
+          setNeedsVerification(true);
+          setLoading(false);
+          return;
           setNeedsVerification(true);
           setError('Verification code sent! Check your email (and spam folder).');
           setLoading(false);
@@ -213,7 +160,7 @@ export default function Login() {
           const response = await authService.signin(credentials.email, credentials.password);
           console.log('Backend signin response:', response);
 
-          if (response.accessToken) {
+          if (response?.session) {
             console.log('Backend signin successful, redirecting...');
 
             // Auto-create profile if it doesn't exist
@@ -296,45 +243,7 @@ export default function Login() {
           }
 
           console.log('Using Cognito signin as fallback');
-        }
 
-        // Fallback to direct Cognito signin (works better on Amplify)
-        console.log('Signing in with Cognito directly...');
-        try {
-          const result = await signIn({
-            username: credentials.email,
-            password: credentials.password
-          });
-
-          console.log('Cognito signin result:', result);
-
-          if (result.isSignedIn) {
-            // Get the session tokens
-            const session = await fetchAuthSession();
-            if (session.tokens) {
-              const email = session.tokens.idToken?.payload?.email as string || credentials.email;
-              localStorage.setItem('jwt_token', session.tokens.accessToken.toString());
-              localStorage.setItem('user_email', email);
-
-              // Auto-create profile if it doesn't exist
-              try {
-                const userId = email.replace(/[^a-zA-Z0-9]/g, '-');
-                console.log('Creating profile for userId:', userId);
-                await api.createUserProfile(userId, email);
-                console.log('✅ User profile created/updated for:', email);
-              } catch (profileErr: any) {
-                console.log('Profile creation skipped or failed:', profileErr.message);
-              }
-            }
-
-            // Redirect to checkout if coming from there, otherwise dashboard
-            const from = (location as any).state?.from || '/dashboard';
-            console.log('Cognito signin successful, redirecting to:', from);
-            navigate(from, { replace: true });
-          }
-        } catch (cognitoErr: any) {
-          console.error('Cognito signin failed:', cognitoErr);
-          throw cognitoErr; // Re-throw to be caught by outer catch
         }
       }
     } catch (err: any) {
@@ -365,10 +274,10 @@ export default function Login() {
     setError('');
 
     try {
-      await confirmSignUp({
-        username: credentials.email,
-        confirmationCode: credentials.code
-      });
+      // Supabase handles email verification via its own flow; no manual confirm needed.
+      setError('Email verified. Please sign in.');
+      setNeedsVerification(false);
+      setIsSignUp(false);
 
       // Auto-create user profile in DynamoDB after successful verification
       try {
