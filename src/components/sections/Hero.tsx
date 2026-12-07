@@ -84,8 +84,8 @@ export default function Hero() {
 
           {/* Subheadline */}
           <p className="text-white/80 text-base md:text-lg leading-relaxed mb-8 max-w-lg animate-fade-in-up animation-delay-400">
-            Exquisite handcrafted dresses that blend tradition with contemporary style. 
-            Experience the beauty of authentic Pakistani craftsmanship.
+             Exquisite handcrafted dresses that blend tradition with contemporary style. 
+             Experience the beauty of authentic craftsmanship.
           </p>
 
           {/* CTA Buttons */}
