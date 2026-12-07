@@ -43,18 +43,8 @@ export const useAllProducts = () => {
     queryFn: async () => {
       console.log('useAllProducts: Fetching products...');
       try {
-        const allItems: any[] = [];
-        let nextToken: string | undefined;
-
-        do {
-          const data = await api.listProducts(nextToken ? { nextToken } : {});
-          console.log('useAllProducts: Received data:', data);
-          if (Array.isArray(data?.items)) {
-            allItems.push(...data.items);
-          }
-          nextToken = data?.nextToken;
-        } while (nextToken);
-
+        const data = await api.getAllProducts();
+        const allItems = Array.isArray(data?.items) ? data.items : [];
         console.log('useAllProducts: Total items:', allItems.length);
         return allItems;
       } catch (error) {
@@ -94,7 +84,7 @@ export const useFilters = () => {
 export const useSearch = (query: string, filters = {}, page = 1) => {
   return useQuery({
     queryKey: ['search', query, filters, page].filter(Boolean),
-    queryFn: () => api.searchProducts({ q: query, ...filters, page }),
+    queryFn: () => api.searchProducts({ q: query, ...filters }),
     enabled: query.length >= 3,
     staleTime: 2 * 60 * 1000,
   });

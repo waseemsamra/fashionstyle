@@ -19,7 +19,7 @@ export default function Users() {
       setError('');
       const data = await api.getUsers();
       console.log('Loaded users:', data);
-      setUsers(data.users || []);
+      setUsers(Array.isArray(data) ? data : ((data as any)?.users || []));
     } catch (err: any) {
       console.error('Failed to load users:', err);
       setError('Failed to load users. Make sure the API is deployed.');

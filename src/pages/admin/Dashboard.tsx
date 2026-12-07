@@ -494,7 +494,7 @@ export default function Dashboard({ minimal = false }: DashboardProps) {
         let data;
         try {
           // Use Promise.race to timeout after 2 seconds
-          data = await Promise.race([
+          data = await Promise.race<any>([
             api.getFilters(),
             new Promise(resolve => setTimeout(() => resolve(null), 2000))
           ]);

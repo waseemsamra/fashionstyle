@@ -94,13 +94,15 @@ export default function AdminOrders() {
       const response = await api.getAllOrders();
       console.log('📋 Admin Orders: Raw response:', response);
 
-      if (response && response.orders) {
-        console.log('📋 Admin Orders: Total orders from API:', response.orders.length);
-        response.orders.forEach((order: any, idx: number) => {
-          console.log(`📋 Order ${idx + 1}:`, order.orderId, 'Status:', order.status, 'Email:', order.email);
+      const ordersArr = Array.isArray(response) ? response : ((response as any)?.orders || []);
+
+      if (ordersArr.length) {
+        console.log('📋 Admin Orders: Total orders from API:', ordersArr.length);
+        ordersArr.forEach((order: any, idx: number) => {
+          console.log(`📋 Order ${idx + 1}:`, order.orderId || order.id, 'Status:', order.status, 'Email:', order.email);
         });
 
-        const ordersList = response.orders.map((order: Order) => ({
+        const ordersList = ordersArr.map((order: Order) => ({
           ...order,
           total: order.totalPrice || order.total || 0
         }));

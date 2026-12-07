@@ -247,8 +247,8 @@ export default function UserDashboard() {
       let data = response;
 
       // If response has orders property, use that
-      if (response && typeof response === 'object' && response.orders) {
-        data = response.orders;
+      if (response && typeof response === 'object' && (response as any).orders) {
+        data = (response as any).orders;
       }
 
       if (data && Array.isArray(data)) {
@@ -282,7 +282,7 @@ export default function UserDashboard() {
 
         setOrders(formattedOrders);
         console.log('✅ Orders state updated with', formattedOrders.length, 'orders');
-      } else if (data && typeof data === 'object' && data.message) {
+      } else if (data && typeof data === 'object' && (data as any).message) {
         // No orders yet
         setOrders([]);
         console.log('ℹ️ No orders found');
@@ -324,7 +324,7 @@ export default function UserDashboard() {
       console.log('   - whatsapp:', profileData.whatsapp);
       console.log('   - phone:', profileData.phone);
       
-      const response = await api.updateUserProfile(user.userId, profileData);
+      const response = await api.updateUserProfile(user.email, profileData);
       console.log('✅ API response:', response);
       
       // Cache the EXACT data we sent (not what API returns)
@@ -360,8 +360,8 @@ export default function UserDashboard() {
     try {
       const response = await api.getPaymentMethods(user.userId);
       console.log('💳 Payment methods loaded:', response);
-      if (response.paymentMethods) {
-        setPaymentMethods(response.paymentMethods);
+      if ((response as any)?.paymentMethods) {
+        setPaymentMethods((response as any).paymentMethods);
       }
     } catch (err: any) {
       console.log('Failed to load payment methods:', err.message);
