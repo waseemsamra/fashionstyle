@@ -1,6 +1,8 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { getAllBrands } from '@/services/brandService';
+import { Search, X } from 'lucide-react';
+import { Input } from '@/components/ui/input';
 
 interface Brand {
   id: string;
@@ -39,7 +41,15 @@ export default function Brands() {
     }
   };
 
-  const groupedBrands = brands.reduce((acc, brand) => {
+  const [search, setSearch] = useState('');
+
+  const filteredBrands = useMemo(() => {
+    if (!search.trim()) return brands;
+    const q = search.toLowerCase();
+    return brands.filter((b) => b.name.toLowerCase().includes(q));
+  }, [brands, search]);
+
+  const groupedBrands = filteredBrands.reduce((acc, brand) => {
     const firstLetter = brand.name[0].toUpperCase();
     if (!acc[firstLetter]) {
       acc[firstLetter] = [];
@@ -80,6 +90,21 @@ export default function Brands() {
       {/* Brands List */}
       <div className="container mx-auto px-4 py-12">
         <h1 className="text-4xl font-bold mb-8 text-center">Our Brands</h1>
+
+        <div className="max-w-md mx-auto mb-8 relative">
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
+          <Input
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            placeholder="Search brands..."
+            className="pl-10"
+          />
+          {search && (
+            <button onClick={() => setSearch('')} className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600">
+              <X className="h-4 w-4" />
+            </button>
+          )}
+        </div>
 
         {brands.length === 0 ? (
           <div className="text-center py-12">
