@@ -66,8 +66,7 @@ export default function ImageUpload({
           const uploadResult = await uploadImageToS3(file, folder);
           
           if (uploadResult.success) {
-            newPreviews.push(uploadResult.imageUrl);
-            newImageUrls.push(uploadResult.imageUrl);
+            if (uploadResult.imageUrl) { newPreviews.push(uploadResult.imageUrl); newImageUrls.push(uploadResult.imageUrl); }
             console.log('✅ Image uploaded:', uploadResult.imageUrl);
           } else {
             console.log('⚠️ Upload failed, using preview');
@@ -99,13 +98,12 @@ export default function ImageUpload({
         // Upload to S3
         const uploadResult = await uploadImageToS3(file, folder);
         
-        setPreview(uploadResult.imageUrl);
-        onImageChange(uploadResult.imageUrl);
+        if (uploadResult.imageUrl) { setPreview(uploadResult.imageUrl); onImageChange(uploadResult.imageUrl); }
 
         if (uploadResult.success) {
           console.log('✅ Image uploaded to S3:', uploadResult.imageUrl);
         } else {
-          console.log('⚠️ Using local preview:', uploadResult.message);
+          console.log('⚠️ Using local preview:', uploadResult.error);
         }
       }
     } catch (error) {

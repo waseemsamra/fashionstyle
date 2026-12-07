@@ -1851,7 +1851,7 @@ export default function Dashboard({ minimal = false }: DashboardProps) {
                       onChange={async (e) => {
                         const file = e.target.files?.[0];
                         if (file) {
-const uploadResult = await uploadImageToS3(file, 'categories', editingCategory.name || '', true);
+const uploadResult = await uploadImageToS3(file, 'categories');
                            if (uploadResult.success) {
                              let categoryImage = uploadResult.imageUrl;
                              // Lambda returns URLs without category- prefix, use them directly
