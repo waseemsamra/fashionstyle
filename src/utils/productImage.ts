@@ -1,5 +1,5 @@
 // S3 Bucket configuration (optional). When empty, assets are served from /public.
-const S3_BASE_URL = import.meta.env.VITE_S3_BASE_URL || import.meta.env.VITE_CDN_URL || '';
+const S3_BASE_URL = import.meta.env.VITE_IMAGEKIT_URL_ENDPOINT || import.meta.env.VITE_S3_BASE_URL || import.meta.env.VITE_CDN_URL || '';
 
 // Helper function to get product image with S3 fallback
 export const getProductImage = (product: { image?: string; name?: string; id?: string | number }, size: string = '300x400'): string => {
