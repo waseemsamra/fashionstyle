@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { updatePassword } from 'aws-amplify/auth';
+import { supabase } from '@/lib/supabase';
 import { User, Lock, Mail, Calendar, Edit, CheckCircle } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { toast } from 'sonner';
@@ -131,10 +131,8 @@ export default function Profile() {
 
     setLoading(true);
     try {
-      await updatePassword({
-        oldPassword: passwords.old,
-        newPassword: passwords.new
-      });
+      const { error } = await supabase.auth.updateUser({ password: passwords.new });
+      if (error) throw error;
       setMessage('Password changed successfully');
       setPasswords({ old: '', new: '', confirm: '' });
     } catch (err: any) {

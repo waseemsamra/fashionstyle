@@ -1,6 +1,5 @@
 import { type ReactNode, useState, useEffect } from 'react';
 import { Outlet, useNavigate, useLocation } from 'react-router-dom';
-import { signOut, getCurrentUser } from 'aws-amplify/auth';
 import { checkAdminAccess } from '@/utils/auth';
 import { Package, ShoppingCart, Users as UsersIcon, LogOut, LayoutDashboard, Settings, Tag, UserCircle, Star, FolderOpen, ChevronDown, ChevronRight, Heart, ShoppingBag } from 'lucide-react';
 
@@ -65,20 +64,8 @@ export default function AdminLayout({ children }: AdminLayoutProps) {
           return;
         }
 
-        // Fallback: Try Cognito auth (for backward compatibility)
-        try {
-          await getCurrentUser();
-          const isAdmin = await checkAdminAccess();
-          if (!isAdmin) {
-            alert('Access denied. Admin privileges required.');
-            navigate('/admin/login');
-            return;
-          }
-          setLoading(false);
-        } catch (cognitoErr) {
-          console.log('⚠️ Cognito auth failed, no valid session');
-          navigate('/admin/login');
-        }
+        // No valid session
+        navigate('/admin/login');
       } catch (err) {
         console.error('❌ Auth check failed:', err);
         navigate('/admin/login');
@@ -93,13 +80,6 @@ export default function AdminLayout({ children }: AdminLayoutProps) {
       localStorage.removeItem('jwt_token');
       localStorage.removeItem('user_email');
       localStorage.removeItem('refreshToken');
-
-      // Try to sign out from Amplify (if used)
-      try {
-        await signOut();
-      } catch (e) {
-        // Ignore Amplify sign out errors
-      }
 
       console.log('✅ Admin logged out');
       navigate('/');  // Redirect to home page

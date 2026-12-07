@@ -1,6 +1,5 @@
 import { useState, useEffect, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { getCurrentUser } from 'aws-amplify/auth';
 import { ShoppingBag, Menu, X, Search, User } from 'lucide-react';
 import { useCart } from '@/hooks/useCart';
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from '@/components/ui/sheet';
@@ -74,7 +73,6 @@ export default function Navigation() {
     // Clear Amplify data
     const keysToRemove = Object.keys(localStorage).filter(key =>
       key.startsWith('CognitoIdentityServiceProvider') ||
-      key.startsWith('aws-amplify') ||
       key.includes('amplify')
     );
     keysToRemove.forEach(key => localStorage.removeItem(key));
@@ -129,9 +127,7 @@ export default function Navigation() {
         // User is logged in via our login flow
         setIsLoggedIn(true);
       } else {
-        // Try Cognito auth as fallback
-        await getCurrentUser();
-        setIsLoggedIn(true);
+        setIsLoggedIn(false);
       }
     } catch {
       setIsLoggedIn(false);

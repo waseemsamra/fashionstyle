@@ -1,6 +1,5 @@
 import { useState, useEffect } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
-import { signOut } from 'aws-amplify/auth';
 import { api } from '@/services/api';
 import { userService } from '@/services/user';
 import { createProduct, updateProduct, deleteProduct } from '@/services/productService';
@@ -572,12 +571,7 @@ export default function Dashboard({ minimal = false }: DashboardProps) {
   }, []);
 
   const handleLogout = async () => {
-    try {
-      await signOut();
-      navigate('/admin/login');
-    } catch (error) {
-      console.error('Logout error:', error);
-    }
+    navigate('/admin/login');
   };
 
   const handleSaveSettings = async (section?: string) => {

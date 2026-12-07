@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { getCurrentUser, signOut, updatePassword } from 'aws-amplify/auth';
+import { supabase } from '@/lib/supabase';
 import { User, Package, Heart, Wallet, CreditCard, LogOut, Lock, X, Trash2, MapPin, Edit, ShoppingCart, CheckCircle } from 'lucide-react';
 import { api } from '../../services/api';
 import { useWishlist } from '@/hooks/useWishlist';
@@ -124,16 +124,9 @@ export default function UserDashboard() {
         return;
       }
 
-      // Try Cognito auth as fallback
-      try {
-        const currentUser = await getCurrentUser();
-        setUser(currentUser);
-        await loadProfile(currentUser.userId);
-      } catch (cognitoErr) {
-        console.log('Cognito user not available, redirecting to login');
-        navigate('/login', { state: { from: '/dashboard' } });
-        return;
-      }
+      // No cognito fallback; redirect to login
+      navigate('/login', { state: { from: '/dashboard' } });
+      return;
 
       setLoading(false);
     } catch (err) {
@@ -495,24 +488,6 @@ export default function UserDashboard() {
       localStorage.removeItem('user_email');
       localStorage.removeItem('refreshToken');
       
-      // Clear any Amplify/Cognito data
-      const keysToRemove = Object.keys(localStorage).filter(key =>
-        key.startsWith('CognitoIdentityServiceProvider') ||
-        key.startsWith('aws-amplify') ||
-        key.includes('amplify')
-      );
-      keysToRemove.forEach(key => localStorage.removeItem(key));
-      
-      console.log('✅ Cleared localStorage');
-      
-      // Try to sign out from Amplify
-      try {
-        await signOut();
-        console.log('✅ Signed out from Amplify');
-      } catch (e) {
-        console.log('Amplify sign out completed or not needed');
-      }
-      
       // Navigate to home and force reload
       navigate('/');
       window.location.reload();
@@ -536,7 +511,8 @@ export default function UserDashboard() {
     }
 
     try {
-      await updatePassword({ oldPassword: passwords.old, newPassword: passwords.new });
+      const { error } = await supabase.auth.updateUser({ password: passwords.new });
+      if (error) throw error;
       setMessage('Password changed successfully');
       setPasswords({ old: '', new: '', confirm: '' });
       setTimeout(() => setShowPasswordModal(false), 2000);

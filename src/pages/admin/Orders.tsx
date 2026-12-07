@@ -1,6 +1,5 @@
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { getCurrentUser } from 'aws-amplify/auth';
 import { Package, Search, RefreshCw } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -63,7 +62,6 @@ export default function AdminOrders() {
         return;
       }
 
-      await getCurrentUser();
       setIsAuthenticated(true);
     } catch (err) {
       console.error('AdminOrders auth failed:', err);

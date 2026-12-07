@@ -316,14 +316,13 @@ export default function Login() {
     } catch (err: any) {
       console.log('Backend forgot password failed:', err.message);
       
-      // Fallback to Cognito
+      // Fallback to Supabase
       try {
-        const { resetPassword } = await import('aws-amplify/auth');
-        await resetPassword({ username: resetEmail });
-        setError('Reset code sent! Check your email.');
+        await (await import('@/lib/supabase')).supabase.auth.resetPasswordForEmail(resetEmail);
+        setError('Reset link sent! Check your email.');
         setCodeSent(true);
-      } catch (cognitoErr: any) {
-        setError(cognitoErr.message || 'Failed to send reset code');
+      } catch (err: any) {
+        setError(err.message || 'Failed to send reset link');
       }
     } finally {
       setLoading(false);
@@ -352,26 +351,8 @@ export default function Login() {
     } catch (err: any) {
       console.log('Backend confirm password failed:', err.message);
       
-      // Fallback to Cognito
-      try {
-        const { confirmResetPassword } = await import('aws-amplify/auth');
-        await confirmResetPassword({
-          username: resetEmail,
-          confirmationCode: resetCode,
-          newPassword
-        });
-        setError('Password reset successful! Please login.');
-        setTimeout(() => {
-          setShowResetPassword(false);
-          setResetEmail('');
-          setResetCode('');
-          setNewPassword('');
-          setCodeSent(false);
-          setIsSignUp(false);
-        }, 2000);
-      } catch (cognitoErr: any) {
-        setError(cognitoErr.message || 'Failed to reset password');
-      }
+      // Supabase handles reset via email link; manual code flow not supported.
+      setError('Password reset is handled via the email link. Please check your inbox.');
     } finally {
       setLoading(false);
     }
