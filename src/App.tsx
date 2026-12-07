@@ -31,7 +31,7 @@ const OrderDetails = lazy(() => import('@/pages/user/OrderDetails'));
 const VirtualTryOnPage = lazy(() => import('@/pages/VirtualTryOnPage'));
 const AdminLogin = lazy(() => import('@/pages/admin/AdminLogin'));
 const Dashboard = lazy(() => import('@/pages/admin/Dashboard'));
-const FeaturedCollectionCMS = lazy(() => import('@/pages/admin/FeaturedCollection'));
+const BulkUpload = lazy(() => import('@/pages/admin/BulkUpload'));
 const FeaturedCollectionShop = lazy(() => import('@/pages/shop/FeaturedCollection'));
 const WeddingTalesCMS = lazy(() => import('@/pages/admin/WeddingTalesCMS'));
 const DesignersDiscountCMS = lazy(() => import('@/pages/admin/DesignersDiscountCMS'));
@@ -87,7 +87,7 @@ function Layout() {
             <Route path="/admin" element={<AdminLayout />}>
               <Route index element={<Dashboard minimal />} />
               <Route path="dashboard" element={<Dashboard minimal />} />
-              <Route path="featured" element={<FeaturedCollectionCMS />} />
+              <Route path="bulk-upload" element={<BulkUpload />} />
               <Route path="wedding-tales" element={<WeddingTalesCMS />} />
               <Route path="designers-discount" element={<DesignersDiscountCMS />} />
               <Route path="summer-collection" element={<SummerCollectionCMS />} />
