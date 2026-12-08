@@ -36,15 +36,21 @@ export default function BulkUpload() {
           const k = keys.find((kk) => kk.trim().toLowerCase() === n.toLowerCase());
           if (k) return obj[k];
         }
+        // fallback: substring match
+        for (const n of names) {
+          const k = keys.find((kk) => kk.trim().toLowerCase().includes(n.toLowerCase()));
+          if (k) return obj[k];
+        }
         return undefined;
       };
       const parsed: Row[] = json.map((r) => ({
         brand: String(findKey(r, 'brand') ?? ''),
         product_title: String(findKey(r, 'product_title', 'product title', 'title', 'product') ?? ''),
         price: Number(findKey(r, 'price') ?? 0) || 0,
-        frontPic: String(findKey(r, 'front-pic', 'frontpic', 'front', 'image') ?? ''),
-        hoverPic: String(findKey(r, 'hover-pic', 'hoverpic', 'hover') ?? ''),
+        frontPic: String(findKey(r, 'front', 'pic', 'image') ?? ''),
+        hoverPic: String(findKey(r, 'hover') ?? ''),
       }));
+      if (parsed.length) console.log('sample keys:', Object.keys(json[0]), 'first row:', parsed[0]);
       setRows(parsed);
       setLog([`Parsed ${parsed.length} rows.`]);
     };
