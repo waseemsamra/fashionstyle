@@ -30,12 +30,20 @@ export default function BulkUpload() {
       const wb = XLSX.read(ev.target?.result, { type: 'binary' });
       const ws = wb.Sheets[wb.SheetNames[0]];
       const json = XLSX.utils.sheet_to_json<any>(ws);
+      const findKey = (obj: any, ...names: string[]) => {
+        const keys = Object.keys(obj);
+        for (const n of names) {
+          const k = keys.find((kk) => kk.trim().toLowerCase() === n.toLowerCase());
+          if (k) return obj[k];
+        }
+        return undefined;
+      };
       const parsed: Row[] = json.map((r) => ({
-        brand: String(r.brand || r.Brand || ''),
-        product_title: String(r.product_title || r['product title'] || r.Product || r.title || ''),
-        price: Number(r.price || r.Price || 0),
-        frontPic: String(r['Front-pic'] || r.frontPic || r.front || r.image || ''),
-        hoverPic: String(r['Hover-pic'] || r.hoverPic || r.hover || ''),
+        brand: String(findKey(r, 'brand') ?? ''),
+        product_title: String(findKey(r, 'product_title', 'product title', 'title', 'product') ?? ''),
+        price: Number(findKey(r, 'price') ?? 0) || 0,
+        frontPic: String(findKey(r, 'front-pic', 'frontpic', 'front', 'image') ?? ''),
+        hoverPic: String(findKey(r, 'hover-pic', 'hoverpic', 'hover') ?? ''),
       }));
       setRows(parsed);
       setLog([`Parsed ${parsed.length} rows.`]);
