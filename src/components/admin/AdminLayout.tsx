@@ -1,7 +1,7 @@
 import { type ReactNode, useState, useEffect } from 'react';
 import { Outlet, useNavigate, useLocation } from 'react-router-dom';
 import { checkAdminAccess } from '@/utils/auth';
-import { Package, ShoppingCart, Users as UsersIcon, LogOut, LayoutDashboard, Settings, Tag, UserCircle, Star, FolderOpen, ChevronDown, ChevronRight, Heart, ShoppingBag } from 'lucide-react';
+import { Package, ShoppingCart, Users as UsersIcon, LogOut, LayoutDashboard, Settings, Tag, UserCircle, Star, FolderOpen, ChevronDown, ChevronRight, Heart, ShoppingBag, Upload } from 'lucide-react';
 
 interface AdminLayoutProps {
   children?: ReactNode;
@@ -130,6 +130,7 @@ export default function AdminLayout({ children }: AdminLayoutProps) {
       ]
     },
     { id: 'products', label: 'Products', icon: Package, path: resolveMenuPath('products') },
+    { id: 'bulk-upload', label: 'Bulk Upload', icon: Upload, path: '/admin/bulk-upload' },
     { id: 'orders', label: 'Orders', icon: ShoppingCart, path: '/admin/orders' },
     { id: 'customers', label: 'Customers', icon: UsersIcon, path: resolveMenuPath('customers') },
     { id: 'users', label: 'Users', icon: UsersIcon, path: '/admin/users' },
